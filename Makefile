@@ -4,6 +4,7 @@ SHELL := /bin/bash
 
 COMPOSE ?= docker compose
 PROJECT ?= fedi-chess
+NODE_IMAGE := $(shell sed -n 's/^FROM \(.*\) AS build$$/\1/p' Dockerfile)
 
 .DEFAULT_GOAL := help
 
@@ -19,6 +20,8 @@ help:
 	@echo "  make restart   Restart the stack"
 	@echo "  make logs      Follow container logs"
 	@echo "  make clean     Remove containers and volumes"
+	@echo "  make e2e       Build the stack and wait for HTTP 200"
+	@echo "  make test-patch Test the dependency patch step of the build"
 	@echo ""
 
 # ------------------------------------------------------------
@@ -58,3 +61,7 @@ clean:
 .PHONY: e2e
 e2e:
 	bash tests/e2e.sh
+
+.PHONY: test-patch
+test-patch:
+	docker run --rm -v "$(CURDIR)":/repo:ro $(or $(NODE_IMAGE),$(error the Dockerfile names no build stage)) bash /repo/tests/patch-dependencies.sh
