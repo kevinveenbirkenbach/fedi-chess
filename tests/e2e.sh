@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-COMPOSE="${COMPOSE:-docker compose} --project-name fedi-chess-e2e-$$"
-URL="${E2E_URL:-http://127.0.0.1:5080/}"
+export CHESS_NAME="fedi-chess-e2e-$$"
+export CHESS_HTTP_PORT="${E2E_PORT:-15080}"
+COMPOSE="${COMPOSE:-docker compose} --project-name ${CHESS_NAME}"
+URL="${E2E_URL:-http://127.0.0.1:${CHESS_HTTP_PORT}/}"
 TIMEOUT_S="${E2E_TIMEOUT_S:-120}"
 
 log() { echo "[e2e] $*"; }

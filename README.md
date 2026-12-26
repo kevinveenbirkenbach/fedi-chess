@@ -37,13 +37,24 @@ ran with PostgreSQL 18 therefore keeps restarting its `postgres` container after
 the update to 19, and its log names `/var/lib/postgresql/18/docker`. The data
 stays as it is.
 
-The volume is named after the folder of the checkout, here `fedi-chess`. To
-carry the games over, dump them with the old server and load them into the new
-one. First start the old server on the volume:
+To carry the games over, dump them with the old server and load them into the
+new one. Paste all blocks into the same shell, in the folder of the checkout. If
+`.env` is missing after the update, first create it again with
+`cp env.example .env`.
+
+Compose names the volume after the project, usually the folder. Read the name
+and check that `docker volume ls` lists it:
+
+```bash
+volume="$(docker compose config | sed -n 's/^name: //p')_postgres_data"
+echo "${volume}"
+```
+
+Start the old server on the volume:
 
 ```bash
 docker compose down
-docker run -d --rm --name pg18 -v fedi-chess_postgres_data:/var/lib/postgresql postgres:18-alpine
+docker run -d --rm --name pg18 -v "${volume}:/var/lib/postgresql" postgres:18-alpine
 ```
 
 Repeat this until it reports that the server accepts connections:
@@ -55,29 +66,38 @@ docker exec pg18 pg_isready -h 127.0.0.1
 Dump the games and stop the old server:
 
 ```bash
-docker exec pg18 pg_dump -U chess -d chess -f /tmp/fedi-chess.sql &&
-  docker cp pg18:/tmp/fedi-chess.sql ~/fedi-chess.sql
-docker stop pg18
+test ! -e ~/fedi-chess.sql &&
+  docker exec pg18 pg_dump -U chess -d chess -f /tmp/fedi-chess.sql &&
+  docker cp pg18:/tmp/fedi-chess.sql ~/fedi-chess.sql.part &&
+  mv ~/fedi-chess.sql.part ~/fedi-chess.sql &&
+  docker stop pg18 &&
+  echo "dump complete"
 ```
 
+Go on only when the last line is `dump complete`. The block does not overwrite
+an older `~/fedi-chess.sql`: move that file away and paste the block again. As
+long as the dump fails, the old server keeps running and Docker refuses to
+remove its volume.
+
 Check that `~/fedi-chess.sql` holds your games. Only then remove the old volume
-and load the dump, and do not repeat the dump after this point. If `.env` is
-missing after the update, create it again with `cp env.example .env`.
+and load the dump, and do not repeat the dump after this point.
 
 ```bash
 test -s ~/fedi-chess.sql &&
-  docker volume rm -f fedi-chess_postgres_data &&
+  docker volume rm -f "${volume}" &&
   docker compose up -d --wait postgres &&
   docker compose exec -T postgres psql -U chess -d chess -v ON_ERROR_STOP=1 --single-transaction < ~/fedi-chess.sql &&
   mv ~/fedi-chess.sql ~/fedi-chess.loaded.sql &&
   docker compose up -d
 ```
 
-If a step fails, run `docker compose down` and paste the block again. A loaded
-dump is renamed, so pasting the block once more removes nothing.
+If a step fails while `~/fedi-chess.sql` still exists, run `docker compose down`
+and paste the block again. A loaded dump is renamed to
+`~/fedi-chess.loaded.sql`: once that file is there, the games are in the new
+volume, and only `docker compose up -d` is left to run.
 
-To drop the local games instead, run only `docker compose down` and
-`docker volume rm fedi-chess_postgres_data`. Do not use `make clean` for this:
+To drop the local games instead, read the name of the volume as above and run
+only `docker compose down` and `docker volume rm "${volume}"`. Do not use `make clean` for this:
 it also removes the volume that holds the signing key.
 
 ---

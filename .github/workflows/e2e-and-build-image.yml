@@ -66,7 +66,7 @@ jobs:
       - name: Run E2E test
         run: make test-e2e-volumes
 
-      - name: Publish nothing with a critical finding that has a fix
+      - name: Fail on a critical finding that has a fix
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           image-ref: fedi-chess:local
@@ -115,16 +115,30 @@ jobs:
           flavor: latest=false
           tags: type=raw,value=${{ needs.e2e.outputs.tag }}-${{ matrix.arch }}
 
-      - name: Build & push
+      - name: Build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
           context: .
           file: ./Dockerfile
-          push: true
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      - name: Publish nothing with a critical finding that has a fix
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: ${{ steps.meta.outputs.tags }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Push the scanned image
+        env:
+          IMAGE: ${{ steps.meta.outputs.tags }}
+        run: docker push "${IMAGE}"
 
   publish:
     name: 🏷️ Join architectures under the release tags

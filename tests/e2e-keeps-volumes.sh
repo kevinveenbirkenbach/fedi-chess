@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export COMPOSE_PROJECT_NAME="fedi-chess-standing-$$"
+export CHESS_NAME="${COMPOSE_PROJECT_NAME}"
 volume="${COMPOSE_PROJECT_NAME}_postgres_data"
 
 log() { echo "[volumes] $*"; }

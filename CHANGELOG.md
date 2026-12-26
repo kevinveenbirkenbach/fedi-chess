@@ -11,6 +11,8 @@ Changed:
   an unchanged `.env` and stops on a changed one. Copy your `.env` aside, run
   `git checkout .env`, update and copy it back. Copy it aside before you check
   out 1.2.3 or older too, because git overwrites it there without asking.
+* Release: each image is scanned before it is published. A critical finding that
+  has a fix stops the release.
 
 ## [1.2.3] - 2026-12-26
 
