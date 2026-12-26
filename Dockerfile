@@ -5,7 +5,7 @@
 # ============================================================
 # Stage 1: Build
 # ============================================================
-FROM node:26-trixie@sha256:32fa97f3363975684b08bf4e8a68a47c7905175cc20275b50b974bbd02aba731 AS build
+FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS build
 
 # Defaults are important for CI builds (GitHub Actions)
 ARG CHESS_REPO_URL="https://github.com/stephank/castling.club.git"
@@ -22,13 +22,13 @@ RUN npm ci
 
 RUN npm run build
 
-RUN npm prune --omit=dev \
- && npm audit fix --omit=dev --audit-level=none
+COPY patch-dependencies.sh /usr/local/bin/patch-dependencies.sh
+RUN sh /usr/local/bin/patch-dependencies.sh
 
 # ============================================================
 # Stage 2: Runtime
 # ============================================================
-FROM node:26-trixie@sha256:32fa97f3363975684b08bf4e8a68a47c7905175cc20275b50b974bbd02aba731
+FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
 
 ARG CHESS_APP_DATA_DIR=/app/data
 ARG CONTAINER_PORT=5080
