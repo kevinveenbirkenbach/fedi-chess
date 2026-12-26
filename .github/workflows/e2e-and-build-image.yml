@@ -54,10 +54,26 @@ jobs:
       - name: Test the dependency patch step
         run: make test-patch
 
+      - name: Test the upstream fetch step
+        run: make test-fetch
+
+      - name: Test that own settings stay out of git
+        run: make test-env
+
+      - name: Create the environment file
+        run: cp env.example .env
+
       - name: Run E2E test
-        run: |
-          chmod +x tests/e2e.sh
-          bash tests/e2e.sh
+        run: make test-e2e-volumes
+
+      - name: Publish nothing with a critical finding that has a fix
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: fedi-chess:local
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
 
   build:
     name: 🐳 Build & Push (${{ matrix.arch }})

@@ -3,10 +3,6 @@ services:
     build:
       context: .
       args:
-        # Upstream source to build from
-        CHESS_REPO_URL: "https://github.com/stephank/castling.club.git"
-        CHESS_REPO_REF: "main"
-
         # Runtime wiring inside the image
         CHESS_ENTRYPOINT_REL: "docker-entrypoint.sh"
         CHESS_ENTRYPOINT_INT: "/usr/local/bin/docker-entrypoint.sh"
@@ -33,7 +29,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: fedi-chess-postgres
     environment:
       POSTGRES_DB: chess

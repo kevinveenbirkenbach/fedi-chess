@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+Changed:
+
+* Compose: PostgreSQL 19. A local volume created with PostgreSQL 18 is not
+  migrated and the new server does not start on it, the data stays as it is.
+  The README tells how to carry it over.
+* Setup: `.env` is no longer part of the repository. Updating a checkout deletes
+  an unchanged `.env` and stops on a changed one. Copy your `.env` aside, run
+  `git checkout .env`, update and copy it back. Copy it aside before you check
+  out 1.2.3 or older too, because git overwrites it there without asking.
+
 ## [1.2.3] - 2026-12-26
 
 Changed:

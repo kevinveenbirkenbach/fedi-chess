@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-COMPOSE="${COMPOSE:-docker compose}"
+COMPOSE="${COMPOSE:-docker compose} --project-name fedi-chess-e2e-$$"
 URL="${E2E_URL:-http://127.0.0.1:5080/}"
 TIMEOUT_S="${E2E_TIMEOUT_S:-120}"
 
