@@ -9,14 +9,15 @@ FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac
 
 # Defaults are important for CI builds (GitHub Actions)
 ARG CHESS_REPO_URL="https://github.com/stephank/castling.club.git"
-ARG CHESS_REPO_REF="main"
+ARG CHESS_REPO_REF="9425d14be5c78941fbb4d5efecda6ee4dff34eb9"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git ca-certificates openssl python3 build-essential \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-RUN git clone --depth 1 --branch "${CHESS_REPO_REF}" "${CHESS_REPO_URL}" ./
+COPY fetch-upstream.sh /usr/local/bin/fetch-upstream.sh
+RUN sh /usr/local/bin/fetch-upstream.sh "${CHESS_REPO_URL}" "${CHESS_REPO_REF}"
 
 RUN npm ci
 

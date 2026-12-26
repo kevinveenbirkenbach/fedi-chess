@@ -9,6 +9,8 @@ npm audit fix --omit=dev --audit-level=none 2>"${errors}" || status=$?
 cat "${errors}" >&2
 
 if [ "${status}" -ne 0 ]; then
-  grep -q 'release-age cutoff' "${errors}"
-  npm audit fix --omit=dev --audit-level=none --min-release-age=0
+  blocked="$(sed -n 's/^.* a fix is newer than the release-age cutoff: \(.*\)\.$/\1/p' "${errors}")"
+  test -n "${blocked}"
+  printf '%s\n' "${blocked}" | tr -d ' ' | tr ',' '\n' | sed 's/^/--min-release-age-exclude=/' |
+    xargs npm audit fix --omit=dev --audit-level=none
 fi

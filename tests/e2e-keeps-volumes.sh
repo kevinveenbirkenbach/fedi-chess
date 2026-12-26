@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export COMPOSE_PROJECT_NAME="fedi-chess-standing-$$"
+export CHESS_NAME="${COMPOSE_PROJECT_NAME}"
+volume="${COMPOSE_PROJECT_NAME}_postgres_data"
+
+log() { echo "[volumes] $*"; }
+
+cleanup() { docker compose down -v; }
+trap cleanup EXIT
+
+log "a stopped stack of this folder keeps its data in a volume"
+docker compose up -d --wait postgres
+docker compose down
+docker volume inspect "${volume}" >/dev/null
+
+log "the E2E test runs in the same folder"
+bash tests/e2e.sh
+
+log "the volume of the stopped stack is still there"
+docker volume inspect "${volume}" >/dev/null
+
+log "OK"
