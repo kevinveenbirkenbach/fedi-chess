@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.3] - 2026-12-26
+
+Changed:
+
+* Base image: Node 26 on a newer build of the same release line
+* Workflows: newer actions for login, scorecard, dependency review, CodeQL
+
+Fixed:
+
+* Build: security fixes install at once, also those published only days ago
+
+Contributors:
+
+* [Kevin Veen-Birkenbach](https://veen.world): image build, workflows
+
 ## [1.2.2] - 2026-10-06
 
 * The build now patches only production dependencies with a known
