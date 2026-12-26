@@ -64,4 +64,4 @@ e2e:
 
 .PHONY: test-patch
 test-patch:
-	docker run --rm -v "$(CURDIR)":/repo:ro $(or $(NODE_IMAGE),$(error the Dockerfile names no build stage)) bash /repo/tests/patch-dependencies.sh
+	docker run --rm -v "$(CURDIR)/patch-dependencies.sh":/repo/patch-dependencies.sh:ro -v "$(CURDIR)/tests/patch-dependencies.sh":/repo/tests/patch-dependencies.sh:ro $(or $(NODE_IMAGE),$(error the Dockerfile names no build stage)) bash /repo/tests/patch-dependencies.sh
