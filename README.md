@@ -119,7 +119,7 @@ git ls-remote https://github.com/stephank/castling.club.git main
 This image was written specifically for integration into:
 
 **Infinito.Nexus**  
-https://github.com/kevinveenbirkenbach/infinito-nexus
+https://github.com/infinito-nexus/core
 
 The goal is to:
 

@@ -63,6 +63,12 @@ jobs:
       - name: Create the environment file
         run: cp env.example .env
 
+      - name: Test that every build argument is read
+        run: make test-args
+
+      - name: Test the health check of the database
+        run: make test-health
+
       - name: Run E2E test
         run: make test-e2e-volumes
 
