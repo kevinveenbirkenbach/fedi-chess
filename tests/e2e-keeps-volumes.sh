@@ -9,7 +9,18 @@ volume="${COMPOSE_PROJECT_NAME}_postgres_data"
 
 log() { echo "[volumes] $*"; }
 
-cleanup() { docker compose down -v; }
+running() {
+  COMPOSE_PROJECT_NAME="fedi-chess-running-$$" \
+    CHESS_NAME="fedi-chess-running-$$" \
+    CHESS_HTTP_PORT=15081 \
+    docker compose "$@"
+}
+
+cleanup() {
+  set +e
+  running down -v
+  docker compose down -v
+}
 trap cleanup EXIT
 
 log "a stopped stack of this folder keeps its data in a volume"
@@ -17,10 +28,17 @@ docker compose up -d --wait postgres
 docker compose down
 docker volume inspect "${volume}" >/dev/null
 
+log "another stack of this folder runs"
+running up -d --wait
+containers="$(running ps -q --status running)"
+
 log "the E2E test runs in the same folder"
 bash tests/e2e.sh
 
 log "the volume of the stopped stack is still there"
 docker volume inspect "${volume}" >/dev/null
+
+log "the running stack still runs with the same containers"
+[[ "$(running ps -q --status running)" == "${containers}" ]]
 
 log "OK"

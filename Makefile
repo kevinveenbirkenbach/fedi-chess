@@ -22,10 +22,12 @@ help:
 	@echo "  make logs      Follow container logs"
 	@echo "  make clean     Remove containers and volumes"
 	@echo "  make e2e       Build the stack and wait for HTTP 200"
-	@echo "  make test-e2e-volumes  The same, and no other stack loses its data"
+	@echo "  make test-e2e-volumes  The same, beside a stopped and a running stack"
 	@echo "  make test-patch Test the dependency patch step of the build"
 	@echo "  make test-fetch Test the upstream fetch step of the build"
 	@echo "  make test-env  Test that .env stays out of git"
+	@echo "  make test-args Test that the Dockerfile reads every build argument"
+	@echo "  make test-health  Test the health check of the database"
 	@echo "  make scan-gate Fail on a critical finding with a fix (needs trivy)"
 	@echo "  make test-gate Test that gate (needs trivy)"
 	@echo ""
@@ -87,6 +89,14 @@ test-gate:
 .PHONY: test-env
 test-env:
 	bash tests/env-file.sh
+
+.PHONY: test-args
+test-args:
+	bash tests/build-args.sh
+
+.PHONY: test-health
+test-health:
+	bash tests/postgres-health.sh
 
 .PHONY: test-e2e-volumes
 test-e2e-volumes:

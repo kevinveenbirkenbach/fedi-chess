@@ -1,0 +1,4 @@
+services:
+  postgres:
+    volumes:
+      - ./tests/slow-init/wait.sh:/docker-entrypoint-initdb.d/wait.sh:ro
