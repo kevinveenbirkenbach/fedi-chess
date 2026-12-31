@@ -6,13 +6,17 @@ cd "$(dirname "$0")/.."
 export COMPOSE_PROJECT_NAME="fedi-chess-standing-$$"
 export CHESS_NAME="${COMPOSE_PROJECT_NAME}"
 volume="${COMPOSE_PROJECT_NAME}_postgres_data"
+running_port=15081
+if [[ "${E2E_PORT:-}" == "${running_port}" ]]; then
+  running_port=15080
+fi
 
 log() { echo "[volumes] $*"; }
 
 running() {
   COMPOSE_PROJECT_NAME="fedi-chess-running-$$" \
     CHESS_NAME="fedi-chess-running-$$" \
-    CHESS_HTTP_PORT=15081 \
+    CHESS_HTTP_PORT="${running_port}" \
     docker compose "$@"
 }
 

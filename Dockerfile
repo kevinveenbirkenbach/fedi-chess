@@ -37,7 +37,7 @@ ARG CONTAINER_PORT=5080
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash dumb-init postgresql-client ca-certificates curl \
+    bash dumb-init postgresql-client ca-certificates curl linux-libc-dev \
  && rm -rf /var/lib/apt/lists/*
 
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Param: $STARTED file that receives the published port of every stack that starts
+set -euo pipefail
+
+if [[ " $* " == *" up "* && -n "${CHESS_HTTP_PORT:-}" ]]; then
+  echo "${CHESS_HTTP_PORT}" >>"${STARTED}"
+fi
