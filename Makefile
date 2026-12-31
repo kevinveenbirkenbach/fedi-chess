@@ -23,6 +23,7 @@ help:
 	@echo "  make clean     Remove containers and volumes"
 	@echo "  make e2e       Build the stack and wait for HTTP 200"
 	@echo "  make test-e2e-volumes  The same, beside a stopped and a running stack"
+	@echo "  make test-e2e-ports  Test that the stacks of that test take ports of their own"
 	@echo "  make test-patch Test the dependency patch step of the build"
 	@echo "  make test-fetch Test the upstream fetch step of the build"
 	@echo "  make test-env  Test that .env stays out of git"
@@ -98,6 +99,10 @@ test-args:
 test-health:
 	bash tests/postgres-health.sh
 
+.PHONY: test-e2e-ports
+test-e2e-ports:
+	bash tests/e2e-ports.sh
+
 .PHONY: test-e2e-volumes
-test-e2e-volumes:
+test-e2e-volumes: test-e2e-ports
 	bash tests/e2e-keeps-volumes.sh
